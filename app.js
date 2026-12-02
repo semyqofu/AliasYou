@@ -46,15 +46,17 @@
       'shots.kicker': 'Скриншоты',
       'shots.title': 'Интерфейс в деталях',
       'shots.lead':
-        'Нажмите на любой экран, чтобы открыть его в полном размере. Приложение поддерживает как фирменную фиолетовую тему, так и динамические цвета Material You от обоев системы.',
+        'Нажмите на любой экран, чтобы открыть его в полном размере. Скриншоты автоматически подстраиваются под светлую или тёмную тему и язык сайта.',
       'shots.s0Title': 'Выбор языка при старте',
       'shots.s0Desc': 'Стартовый экран в духе Google Pixel с вращающимися органическими формами MD3.',
       'shots.s1Title': 'ИИ, офлайн и сложность',
       'shots.s1Desc': 'Выбор Gemini / GigaChat, переключатель офлайн-режима, тематики и 5 уровней сложности.',
-      'shots.s2Title': 'Свайпы и таймер',
-      'shots.s2Desc': 'Карточка со словом, свайп вверх — отгадано (+1), свайп вниз — пропуск (-1) и живой таймер раунда.',
-      'shots.s3Title': 'Победитель и итоги',
-      'shots.s3Desc': 'Итоговая таблица с MD3 Expressive формами призовых мест и суммой очков каждой команды.',
+      'shots.s2Title': 'Старт раунда и счёт',
+      'shots.s2Desc': 'Объявление команды перед ходом и текущая таблица очков всех участников.',
+      'shots.s3Title': 'Свайпы и таймер',
+      'shots.s3Desc': 'Карточка со словом, свайп вверх — отгадано (+1), свайп вниз — пропуск (-1) и живой таймер раунда.',
+      'shots.s4Title': 'Победитель и итоги',
+      'shots.s4Desc': 'Итоговая таблица с MD3 Expressive формами призовых мест и суммой очков каждой команды.',
       'dl.kicker': 'Скачать на Android',
       'dl.title': 'Готовы начать раунд?',
       'dl.text':
@@ -118,15 +120,17 @@
       'shots.kicker': 'Screenshots',
       'shots.title': 'See the interface up close',
       'shots.lead':
-        'Tap any screen to inspect it full-size. The app pairs its signature purple palette with Android Material You Dynamic Color support.',
+        'Tap any screen to inspect it full-size. Screenshots automatically match the active light or dark theme and site language.',
       'shots.s0Title': 'Language Onboarding',
       'shots.s0Desc': 'Pixel-inspired first-launch screen with slowly rotating organic MD3 shapes.',
       'shots.s1Title': 'AI, Offline & Difficulty',
       'shots.s1Desc': 'Pick Gemini or GigaChat, toggle offline mode, set topics and 5 difficulty levels.',
-      'shots.s2Title': 'Swipes & Round Timer',
-      'shots.s2Desc': 'Swipe up when guessed (+1), swipe down to skip (-1), with a live countdown.',
-      'shots.s3Title': 'Winner & Scoreboard',
-      'shots.s3Desc': 'Final leaderboard with MD3 Expressive rank badges and team totals.',
+      'shots.s2Title': 'Round Intro & Scoreboard',
+      'shots.s2Desc': 'Upcoming team announcement and live scoreboard across all teams.',
+      'shots.s3Title': 'Swipes & Round Timer',
+      'shots.s3Desc': 'Swipe up when guessed (+1), swipe down to skip (-1), with a live countdown.',
+      'shots.s4Title': 'Winner & Scoreboard',
+      'shots.s4Desc': 'Final leaderboard with MD3 Expressive rank badges and team totals.',
       'dl.kicker': 'Get it on Android',
       'dl.title': 'Ready to play a round?',
       'dl.text':
@@ -152,11 +156,14 @@
   };
 
   const SHOTS = [
-    { src: 'assets/screenshots/screen-onboarding.png', titleKey: 'shots.s0Title', descKey: 'shots.s0Desc' },
-    { src: 'assets/screenshots/screen-setup.jpg', titleKey: 'shots.s1Title', descKey: 'shots.s1Desc' },
-    { src: 'assets/screenshots/screen-game.png', titleKey: 'shots.s2Title', descKey: 'shots.s2Desc' },
-    { src: 'assets/screenshots/screen-gameover.png', titleKey: 'shots.s3Title', descKey: 'shots.s3Desc' },
+    { key: 'onboarding', titleKey: 'shots.s0Title', descKey: 'shots.s0Desc' },
+    { key: 'setup', titleKey: 'shots.s1Title', descKey: 'shots.s1Desc' },
+    { key: 'ready', titleKey: 'shots.s2Title', descKey: 'shots.s2Desc' },
+    { key: 'game', titleKey: 'shots.s3Title', descKey: 'shots.s3Desc' },
+    { key: 'gameover', titleKey: 'shots.s4Title', descKey: 'shots.s4Desc' },
   ];
+
+  const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
   let currentLang = 'ru';
   let demoIndex = 0;
@@ -200,6 +207,33 @@
     });
 
     renderDemoCard();
+    updateScreenshots();
+  }
+
+  function getActiveTheme() {
+    const explicit = document.documentElement.getAttribute('data-theme');
+    if (explicit === 'dark' || explicit === 'light') {
+      return explicit;
+    }
+    return darkMediaQuery.matches ? 'dark' : 'light';
+  }
+
+  function getShotSrc(key) {
+    return `assets/screenshots/screen-${key}-${currentLang}-${getActiveTheme()}.webp`;
+  }
+
+  function updateScreenshots() {
+    const dict = I18N[currentLang];
+    document.querySelectorAll('.shot-card__trigger').forEach((btn) => {
+      const idx = Number(btn.getAttribute('data-shot-index'));
+      const shot = SHOTS[idx];
+      const img = btn.querySelector('img');
+      if (shot && img) {
+        img.src = getShotSrc(shot.key);
+        img.alt = dict[shot.titleKey];
+      }
+    });
+
     if (lightbox.open) {
       renderLightbox(activeShotIndex);
     }
@@ -231,7 +265,7 @@
     activeShotIndex = (index + SHOTS.length) % SHOTS.length;
     const shot = SHOTS[activeShotIndex];
     const dict = I18N[currentLang];
-    lightboxImg.src = shot.src;
+    lightboxImg.src = getShotSrc(shot.key);
     lightboxImg.alt = dict[shot.titleKey];
     lightboxTitle.textContent = dict[shot.titleKey];
     lightboxDesc.textContent = dict[shot.descKey];
@@ -243,14 +277,19 @@
 
   themeToggle.addEventListener('click', () => {
     const root = document.documentElement;
-    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const activeTheme = root.getAttribute('data-theme') || (systemDark ? 'dark' : 'light');
-    const nextTheme = activeTheme === 'dark' ? 'light' : 'dark';
+    const nextTheme = getActiveTheme() === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', nextTheme);
     try {
       localStorage.setItem('aliasyou-theme', nextTheme);
     } catch (_) {
       // ignore storage errors in restricted contexts
+    }
+    updateScreenshots();
+  });
+
+  darkMediaQuery.addEventListener('change', () => {
+    if (!document.documentElement.getAttribute('data-theme')) {
+      updateScreenshots();
     }
   });
 
@@ -290,4 +329,5 @@
   }
 
   renderDemoCard();
+  updateScreenshots();
 })();

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <!-- Decorative MD3 Expressive backdrop shapes -->
@@ -260,7 +260,7 @@
           Интерфейс в деталях
         </h2>
         <p class="section__lead" data-i18n="shots.lead">
-          Нажмите на любой экран, чтобы открыть его в полном размере. Приложение поддерживает как фирменную фиолетовую тему, так и динамические цвета Material You от обоев системы.
+          Нажмите на любой экран, чтобы открыть его в полном размере. Скриншоты автоматически подстраиваются под светлую или тёмную тему и язык сайта.
         </p>
       </div>
 
@@ -268,7 +268,7 @@
         <figure class="shot-card">
           <button type="button" class="shot-card__trigger" data-shot-index="0" aria-label="Увеличить скриншот выбора языка">
             <div class="device-frame">
-              <img src="assets/screenshots/screen-onboarding.png" alt="Стартовый экран выбора языка Alias You с органическими волнистыми формами Material 3 Expressive" width="460" height="1024" loading="lazy">
+              <img src="assets/screenshots/screen-onboarding-ru-light.webp" alt="Стартовый экран выбора языка Alias You с органическими волнистыми формами Material 3 Expressive" width="720" height="1600" loading="lazy">
             </div>
           </button>
           <figcaption class="shot-card__caption">
@@ -280,7 +280,7 @@
         <figure class="shot-card">
           <button type="button" class="shot-card__trigger" data-shot-index="1" aria-label="Увеличить скриншот настройки игры">
             <div class="device-frame">
-              <img src="assets/screenshots/screen-setup.jpg" alt="Главный экран настройки Alias You с выбором Gemini и GigaChat, офлайн-переключателем и уровнями сложности" width="460" height="1024" loading="lazy">
+              <img src="assets/screenshots/screen-setup-ru-light.webp" alt="Главный экран настройки Alias You с выбором Gemini и GigaChat, офлайн-переключателем и уровнями сложности" width="720" height="1600" loading="lazy">
             </div>
           </button>
           <figcaption class="shot-card__caption">
@@ -290,26 +290,38 @@
         </figure>
 
         <figure class="shot-card">
-          <button type="button" class="shot-card__trigger" data-shot-index="2" aria-label="Увеличить скриншот игрового процесса">
+          <button type="button" class="shot-card__trigger" data-shot-index="2" aria-label="Увеличить скриншот подготовки к раунду">
             <div class="device-frame">
-              <img src="assets/screenshots/screen-game.png" alt="Экран игрового раунда Alias You со словом на карточке и подсказками свайпов вверх и вниз" width="460" height="1024" loading="lazy">
+              <img src="assets/screenshots/screen-ready-ru-light.webp" alt="Экран перед раундом Alias You с активной командой и таблицей счёта" width="720" height="1600" loading="lazy">
             </div>
           </button>
           <figcaption class="shot-card__caption">
-            <strong data-i18n="shots.s2Title">Свайпы и таймер</strong>
-            <span data-i18n="shots.s2Desc">Карточка со словом, свайп вверх — отгадано (+1), свайп вниз — пропуск (-1) и живой таймер раунда.</span>
+            <strong data-i18n="shots.s2Title">Старт раунда и счёт</strong>
+            <span data-i18n="shots.s2Desc">Объявление команды перед ходом и текущая таблица очков всех участников.</span>
           </figcaption>
         </figure>
 
         <figure class="shot-card">
-          <button type="button" class="shot-card__trigger" data-shot-index="3" aria-label="Увеличить скриншот итогов игры">
+          <button type="button" class="shot-card__trigger" data-shot-index="3" aria-label="Увеличить скриншот игрового процесса">
             <div class="device-frame">
-              <img src="assets/screenshots/screen-gameover.png" alt="Экран завершения игры Alias You с победителем и итоговой таблицей команд" width="460" height="1024" loading="lazy">
+              <img src="assets/screenshots/screen-game-ru-light.webp" alt="Экран игрового раунда Alias You со словом на карточке и подсказками свайпов вверх и вниз" width="720" height="1600" loading="lazy">
             </div>
           </button>
           <figcaption class="shot-card__caption">
-            <strong data-i18n="shots.s3Title">Победитель и итоги</strong>
-            <span data-i18n="shots.s3Desc">Итоговая таблица с MD3 Expressive формами призовых мест и суммой очков каждой команды.</span>
+            <strong data-i18n="shots.s3Title">Свайпы и таймер</strong>
+            <span data-i18n="shots.s3Desc">Карточка со словом, свайп вверх — отгадано (+1), свайп вниз — пропуск (-1) и живой таймер раунда.</span>
+          </figcaption>
+        </figure>
+
+        <figure class="shot-card">
+          <button type="button" class="shot-card__trigger" data-shot-index="4" aria-label="Увеличить скриншот итогов игры">
+            <div class="device-frame">
+              <img src="assets/screenshots/screen-gameover-ru-light.webp" alt="Экран завершения игры Alias You с победителем и итоговой таблицей команд" width="720" height="1600" loading="lazy">
+            </div>
+          </button>
+          <figcaption class="shot-card__caption">
+            <strong data-i18n="shots.s4Title">Победитель и итоги</strong>
+            <span data-i18n="shots.s4Desc">Итоговая таблица с MD3 Expressive формами призовых мест и суммой очков каждой команды.</span>
           </figcaption>
         </figure>
       </div>
@@ -411,7 +423,7 @@
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
         </button>
-        <img id="lightboxImg" src="" alt="" width="460" height="1024">
+        <img id="lightboxImg" src="" alt="" width="720" height="1600">
         <button type="button" class="md-icon-btn lightbox__nav" id="lightboxNext" aria-label="Следующий скриншот">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="9 18 15 12 9 6"></polyline>
@@ -421,6 +433,6 @@
     </div>
   </dialog>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
