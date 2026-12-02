@@ -303,21 +303,22 @@ button {
    Material 3 Expressive Buttons & Icon Buttons
    ========================================================================== */
 .md-btn {
+  --md-btn-radius: 22px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   min-height: 44px;
   padding: 10px 22px;
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: var(--md-btn-radius);
   border: 1px solid transparent;
   font-size: 0.9375rem;
   font-weight: 600;
   letter-spacing: 0.01em;
   transition:
     transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-spring),
-    border-radius var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-emphasized),
-    background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-emphasized),
+    border-radius 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized),
     filter var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-emphasized);
 }
 
@@ -329,21 +330,25 @@ button {
 .md-btn:active {
   transform: scale(0.96);
   border-radius: var(--md-sys-shape-corner-medium);
+  transition-duration: var(--md-sys-motion-duration-short);
 }
 
 .md-btn--compact {
+  --md-btn-radius: 20px;
   min-height: 40px;
   padding: 8px 16px;
   font-size: 0.875rem;
 }
 
 .md-btn--lg {
+  --md-btn-radius: 26px;
   min-height: 52px;
   padding: 12px 26px;
   font-size: 1rem;
 }
 
 .md-btn--xl {
+  --md-btn-radius: 28px;
   min-height: 56px;
   padding: 14px 30px;
   font-size: 1.05rem;
