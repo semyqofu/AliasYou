@@ -386,7 +386,7 @@ fun GameScreen(
                                     val finalY = offsetY.value
                                     if (finalY < -100f) {
                                         // Swipe UP (Отгадано)
-                                        haptics.success()
+                                        haptics.tick()
                                         // Continuous fling out
                                         launch { cardAlpha.animateTo(0f, tween(160, easing = FastOutLinearInEasing)) }
                                         offsetY.animateTo(-1200f, tween(160, easing = FastOutLinearInEasing))
@@ -405,7 +405,7 @@ fun GameScreen(
                                         cardAlpha.snapTo(1f)
                                     } else if (finalY > 100f) {
                                         // Swipe DOWN (Пропуск)
-                                        haptics.skip()
+                                        haptics.tick()
                                         // Continuous fling out
                                         launch { cardAlpha.animateTo(0f, tween(160, easing = FastOutLinearInEasing)) }
                                         offsetY.animateTo(1200f, tween(160, easing = FastOutLinearInEasing))
