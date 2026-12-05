@@ -4,10 +4,6 @@ import android.app.NotificationManager
 import android.content.Context
 import android.media.AudioManager
 import android.media.ToneGenerator
-import android.os.Build
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
@@ -41,6 +37,7 @@ import com.semyqofu.aliasyou.ui.LocalAppStrings
 import com.semyqofu.aliasyou.ui.components.bouncyClickable
 import com.semyqofu.aliasyou.ui.components.isWideLandscape
 import com.semyqofu.aliasyou.ui.components.pulsing
+import com.semyqofu.aliasyou.ui.components.rememberAppHaptics
 import com.semyqofu.aliasyou.ui.theme.OnSuccessGreenContainer
 import com.semyqofu.aliasyou.ui.theme.SuccessGreen
 import com.semyqofu.aliasyou.ui.theme.SuccessGreenContainer
@@ -71,29 +68,7 @@ fun GameScreen(
     val cardAlpha = remember { Animatable(1f) }
 
     val context = LocalContext.current
-
-    val vibrator = remember(context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
-            vibratorManager.defaultVibrator
-        } else {
-            @Suppress("DEPRECATION")
-            context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-        }
-    }
-
-    val triggerVibration = { duration: Long ->
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator.vibrate(VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE))
-            } else {
-                @Suppress("DEPRECATION")
-                vibrator.vibrate(duration)
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
+    val haptics = rememberAppHaptics()
 
     LaunchedEffect(Unit) {
         while (timeLeft > 0) {
@@ -103,7 +78,7 @@ fun GameScreen(
         isRoundActive = false
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
         if (audioManager?.ringerMode != AudioManager.RINGER_MODE_SILENT) {
-            triggerVibration(120)
+            haptics.roundEnd()
         }
         playRoundEndTone(context)
     }
@@ -143,7 +118,7 @@ fun GameScreen(
                     teamNames.forEach { team ->
                         FilledTonalButton(
                             onClick = {
-                                triggerVibration(45)
+                                haptics.click()
                                 onAddScore(team, pendingScore)
                                 showTeamDialog = false
                                 onRoundFinished(wordsProcessed + 1)
@@ -151,12 +126,7 @@ fun GameScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(52.dp)
-                                .bouncyClickable {
-                                    triggerVibration(45)
-                                    onAddScore(team, pendingScore)
-                                    showTeamDialog = false
-                                    onRoundFinished(wordsProcessed + 1)
-                                },
+                                .bouncyClickable(),
                             shape = MaterialTheme.shapes.medium
                         ) {
                             Text(
@@ -416,7 +386,7 @@ fun GameScreen(
                                     val finalY = offsetY.value
                                     if (finalY < -100f) {
                                         // Swipe UP (Отгадано)
-                                        triggerVibration(30)
+                                        haptics.success()
                                         // Continuous fling out
                                         launch { cardAlpha.animateTo(0f, tween(160, easing = FastOutLinearInEasing)) }
                                         offsetY.animateTo(-1200f, tween(160, easing = FastOutLinearInEasing))
@@ -435,7 +405,7 @@ fun GameScreen(
                                         cardAlpha.snapTo(1f)
                                     } else if (finalY > 100f) {
                                         // Swipe DOWN (Пропуск)
-                                        triggerVibration(30)
+                                        haptics.skip()
                                         // Continuous fling out
                                         launch { cardAlpha.animateTo(0f, tween(160, easing = FastOutLinearInEasing)) }
                                         offsetY.animateTo(1200f, tween(160, easing = FastOutLinearInEasing))

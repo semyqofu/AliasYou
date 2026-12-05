@@ -1,5 +1,14 @@
 package com.semyqofu.aliasyou.ui.components
 
+import android.content.Context
+import android.os.Build
+import android.os.SystemClock
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.view.HapticFeedbackConstants
+import android.view.View
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -34,6 +43,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -43,12 +54,190 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
+ * Hardware-backed LRA haptic feedback controller tuned for crisp, zero-rattle tactile responses.
+ * Prefers composition primitives when supported, OEM prebaked effects (`EFFECT_TICK`,
+ * `EFFECT_CLICK`, `EFFECT_HEAVY_CLICK`, `EFFECT_DOUBLE_CLICK`) on API 29+, and View haptics
+ * as a clean fallback. Always uses [VibrationAttributes.USAGE_TOUCH] on API 33+.
+ */
+class AppHaptics(
+    private val view: View,
+    private val vibrator: Vibrator?
+) {
+    private val hasVibrator: Boolean = vibrator?.hasVibrator() == true
+    private var lastTickTimeMs: Long = 0L
+
+    private val supportsLowTick: Boolean =
+        hasVibrator && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            vibrator?.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_LOW_TICK) == true
+
+    private val supportsTick: Boolean =
+        hasVibrator && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+            vibrator?.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_TICK) == true
+
+    private val supportsClick: Boolean =
+        hasVibrator && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+            vibrator?.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK) == true
+
+    private val supportsQuickFall: Boolean =
+        hasVibrator && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            vibrator?.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_QUICK_FALL) == true
+
+    private fun vibrateEffect(effect: VibrationEffect) {
+        val vib = vibrator ?: return
+        if (!hasVibrator) return
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                vib.vibrate(
+                    effect,
+                    VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH)
+                )
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                vib.vibrate(effect)
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Crisp micro-tick for sliders, chips, toggles, and gesture thresholds (throttled to avoid buzz). */
+    fun tick() {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastTickTimeMs < 32L) return
+        lastTickTimeMs = now
+
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && supportsLowTick) {
+                vibrateEffect(
+                    VibrationEffect.startComposition()
+                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_LOW_TICK, 0.55f)
+                        .compose()
+                )
+                return
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && supportsTick) {
+                vibrateEffect(
+                    VibrationEffect.startComposition()
+                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.5f)
+                        .compose()
+                )
+                return
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && hasVibrator) {
+                vibrateEffect(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
+                return
+            }
+            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Tight mechanical click for primary buttons, provider cards, and navigation actions. */
+    fun click() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && supportsClick) {
+                vibrateEffect(
+                    VibrationEffect.startComposition()
+                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.72f)
+                        .compose()
+                )
+                return
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && hasVibrator) {
+                vibrateEffect(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK))
+                return
+            }
+            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Firm celebratory snap for guessed words and victory card reveal. */
+    fun success() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && supportsClick && supportsTick) {
+                vibrateEffect(
+                    VibrationEffect.startComposition()
+                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.45f)
+                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.8f, 35)
+                        .compose()
+                )
+                return
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && hasVibrator) {
+                vibrateEffect(VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK))
+                return
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                return
+            }
+            click()
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Light single crisp tactile cue for skipped words. */
+    fun skip() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && supportsQuickFall) {
+                vibrateEffect(
+                    VibrationEffect.startComposition()
+                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_QUICK_FALL, 0.65f)
+                        .compose()
+                )
+                return
+            }
+            tick()
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Crisp double-click alert when round time runs out. */
+    fun roundEnd() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && supportsClick) {
+                vibrateEffect(
+                    VibrationEffect.startComposition()
+                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.85f)
+                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.85f, 80)
+                        .compose()
+                )
+                return
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && hasVibrator) {
+                vibrateEffect(VibrationEffect.createPredefined(VibrationEffect.EFFECT_DOUBLE_CLICK))
+                return
+            }
+            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        } catch (_: Exception) {
+        }
+    }
+}
+
+@Composable
+fun rememberAppHaptics(): AppHaptics {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val vibrator = remember(context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
+            vibratorManager.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+        }
+    }
+    return remember(view, vibrator) { AppHaptics(view, vibrator) }
+}
+
+/**
  * Modifier that applies an expressive spring bounce effect when pressed.
+ * Leave [onClick] null when applied to a clickable component like [androidx.compose.material3.Button]
+ * so the click handler is not fired twice.
  */
 fun Modifier.bouncyClickable(
     enabled: Boolean = true,
     scaleDown: Float = 0.94f,
-    onClick: () -> Unit
+    onClick: (() -> Unit)? = null
 ): Modifier = composed {
     val scale = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
@@ -83,7 +272,7 @@ fun Modifier.bouncyClickable(
                         )
                     }
                     if (up != null) {
-                        onClick()
+                        onClick?.invoke()
                     }
                 }
             }

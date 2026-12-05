@@ -1,10 +1,5 @@
 package com.semyqofu.aliasyou.ui.screens
 
-import android.content.Context
-import android.os.Build
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,10 +9,8 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -25,6 +18,7 @@ import com.semyqofu.aliasyou.ui.LocalAppStrings
 import com.semyqofu.aliasyou.ui.components.Md3ExpressivePolygonShape
 import com.semyqofu.aliasyou.ui.components.Md3ExpressiveShape
 import com.semyqofu.aliasyou.ui.components.bouncyClickable
+import com.semyqofu.aliasyou.ui.components.rememberAppHaptics
 
 @Composable
 fun ErrorScreen(
@@ -34,29 +28,7 @@ fun ErrorScreen(
 ) {
     val strings = LocalAppStrings.current
     val displayMessage = message ?: strings.errorDefaultMessage
-    val context = LocalContext.current
-    val vibrator = remember(context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
-            vibratorManager.defaultVibrator
-        } else {
-            @Suppress("DEPRECATION")
-            context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-        }
-    }
-
-    val triggerVibration = { duration: Long ->
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator.vibrate(VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE))
-            } else {
-                @Suppress("DEPRECATION")
-                vibrator.vibrate(duration)
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
+    val haptics = rememberAppHaptics()
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -132,16 +104,13 @@ fun ErrorScreen(
             if (onPlayOffline != null) {
                 Button(
                     onClick = {
-                        triggerVibration(45)
+                        haptics.click()
                         onPlayOffline()
                     },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(54.dp)
-                        .bouncyClickable {
-                            triggerVibration(45)
-                            onPlayOffline()
-                        },
+                        .bouncyClickable(),
                     shape = MaterialTheme.shapes.large,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
@@ -172,16 +141,13 @@ fun ErrorScreen(
 
             OutlinedButton(
                 onClick = {
-                    triggerVibration(45)
+                    haptics.click()
                     onBackToSettings()
                 },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp)
-                    .bouncyClickable {
-                        triggerVibration(45)
-                        onBackToSettings()
-                    },
+                    .bouncyClickable(),
                 shape = MaterialTheme.shapes.large
             ) {
                 Row(

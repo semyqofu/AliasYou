@@ -1,10 +1,6 @@
 package com.semyqofu.aliasyou.ui.screens
 
 import android.content.Context
-import android.os.Build
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
 import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -39,6 +35,7 @@ import com.semyqofu.aliasyou.ui.components.Md3ExpressiveShape
 import com.semyqofu.aliasyou.ui.components.SkullIcon
 import com.semyqofu.aliasyou.ui.components.bouncyClickable
 import com.semyqofu.aliasyou.ui.components.isWideLandscape
+import com.semyqofu.aliasyou.ui.components.rememberAppHaptics
 import com.semyqofu.aliasyou.ui.theme.SuccessGreen
 
 data class ModelOption(
@@ -158,28 +155,7 @@ fun SettingsScreen(
             ?: strings.noAiResponseYet
     }
 
-    val vibrator = remember(context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
-            vibratorManager.defaultVibrator
-        } else {
-            @Suppress("DEPRECATION")
-            context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-        }
-    }
-
-    val triggerVibration = { duration: Long ->
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator.vibrate(VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE))
-            } else {
-                @Suppress("DEPRECATION")
-                vibrator.vibrate(duration)
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
+    val haptics = rememberAppHaptics()
 
     val presetThemes = strings.presetThemes
 
@@ -244,7 +220,7 @@ fun SettingsScreen(
                             FilterChip(
                                 selected = appLanguage == "ru",
                                 onClick = {
-                                    triggerVibration(15)
+                                    haptics.tick()
                                     onLanguageChange("ru")
                                 },
                                 leadingIcon = {
@@ -256,7 +232,7 @@ fun SettingsScreen(
                             FilterChip(
                                 selected = appLanguage == "en",
                                 onClick = {
-                                    triggerVibration(15)
+                                    haptics.tick()
                                     onLanguageChange("en")
                                 },
                                 leadingIcon = {
@@ -538,7 +514,7 @@ fun SettingsScreen(
                 actions = {
                     IconButton(
                         onClick = {
-                            triggerVibration(15)
+                            haptics.click()
                             tempGeminiKey = geminiApiKey
                             tempGigaChatKey = gigachatAuthKey
                             tempGigaChatScope = gigachatScope
@@ -560,7 +536,7 @@ fun SettingsScreen(
         floatingActionButtonPosition = FabPosition.Center,
         floatingActionButton = {
             val handleStartGame = {
-                triggerVibration(45)
+                haptics.click()
 
                 if (isOfflineMode) {
                     prefs.edit().putBoolean("is_offline_mode", true).apply()
@@ -632,9 +608,7 @@ fun SettingsScreen(
                     .widthIn(max = 420.dp)
                     .fillMaxWidth(0.92f)
                     .height(56.dp)
-                    .bouncyClickable {
-                        handleStartGame()
-                    },
+                    .bouncyClickable(),
                 shape = MaterialTheme.shapes.extraLarge,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -752,7 +726,7 @@ fun SettingsScreen(
                                 .height(52.dp)
                                 .clip(MaterialTheme.shapes.medium)
                                 .clickable {
-                                    triggerVibration(15)
+                                    haptics.tick()
                                     selectedProvider = "gemini"
                                 },
                             shape = MaterialTheme.shapes.medium,
@@ -788,7 +762,7 @@ fun SettingsScreen(
                                 .height(52.dp)
                                 .clip(MaterialTheme.shapes.medium)
                                 .clickable {
-                                    triggerVibration(15)
+                                    haptics.tick()
                                     selectedProvider = "gigachat"
                                 },
                             shape = MaterialTheme.shapes.medium,
@@ -836,7 +810,7 @@ fun SettingsScreen(
                                     FilterChip(
                                         selected = isSelected,
                                         onClick = {
-                                            triggerVibration(15)
+                                            haptics.tick()
                                             geminiModel = model.id
                                         },
                                         leadingIcon = {
@@ -865,7 +839,7 @@ fun SettingsScreen(
                                     FilterChip(
                                         selected = isSelected,
                                         onClick = {
-                                            triggerVibration(15)
+                                            haptics.tick()
                                             gigachatModel = model.id
                                         },
                                         leadingIcon = {
@@ -896,7 +870,7 @@ fun SettingsScreen(
                             .fillMaxWidth()
                             .clip(MaterialTheme.shapes.medium)
                             .clickable {
-                                triggerVibration(15)
+                                haptics.tick()
                                 isOfflineMode = !isOfflineMode
                                 prefs.edit().putBoolean("is_offline_mode", isOfflineMode).apply()
                             },
@@ -940,7 +914,7 @@ fun SettingsScreen(
                             Switch(
                                 checked = isOfflineMode,
                                 onCheckedChange = { checked ->
-                                    triggerVibration(15)
+                                    haptics.tick()
                                     isOfflineMode = checked
                                     prefs.edit().putBoolean("is_offline_mode", checked).apply()
                                 },
@@ -1024,7 +998,7 @@ fun SettingsScreen(
                                     val isSelected = theme == item
                                     SuggestionChip(
                                         onClick = {
-                                            triggerVibration(15)
+                                            haptics.tick()
                                             theme = item
                                         },
                                         label = {
@@ -1075,7 +1049,7 @@ fun SettingsScreen(
                             FilterChip(
                                 selected = isSelected,
                                 onClick = {
-                                    triggerVibration(20)
+                                    haptics.tick()
                                     difficulty = level
                                 },
                                 leadingIcon = {
@@ -1167,7 +1141,7 @@ fun SettingsScreen(
                         value = roundDuration,
                         onValueChange = { newValue ->
                             if (newValue.toInt() != roundDuration.toInt()) {
-                                triggerVibration(8)
+                                haptics.tick()
                             }
                             roundDuration = newValue
                         },
@@ -1184,7 +1158,7 @@ fun SettingsScreen(
                         value = teamCount,
                         onValueChange = { newValue ->
                             if (newValue.toInt() != teamCount.toInt()) {
-                                triggerVibration(10)
+                                haptics.tick()
                             }
                             teamCount = newValue
                         },
@@ -1202,7 +1176,7 @@ fun SettingsScreen(
                         value = pointsToWin,
                         onValueChange = { newValue ->
                             if (newValue.toInt() != pointsToWin.toInt()) {
-                                triggerVibration(8)
+                                haptics.tick()
                             }
                             pointsToWin = newValue
                         },
@@ -1219,7 +1193,7 @@ fun SettingsScreen(
                         value = skipPenalty,
                         onValueChange = { newValue ->
                             if (newValue.toInt() != skipPenalty.toInt()) {
-                                triggerVibration(10)
+                                haptics.tick()
                             }
                             skipPenalty = newValue
                         },

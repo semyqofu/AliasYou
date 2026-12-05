@@ -1,10 +1,5 @@
 package com.semyqofu.aliasyou.ui.screens
 
-import android.content.Context
-import android.os.Build
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -25,7 +20,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,42 +30,20 @@ import com.semyqofu.aliasyou.ui.components.Md3ExpressiveShape
 import com.semyqofu.aliasyou.ui.components.bouncyClickable
 import com.semyqofu.aliasyou.ui.components.isWideLandscape
 import com.semyqofu.aliasyou.ui.components.pulsing
+import com.semyqofu.aliasyou.ui.components.rememberAppHaptics
 
 @Composable
 fun GameOverScreen(winner: String, finalScores: Map<String, Int>, onRestart: () -> Unit) {
     val strings = LocalAppStrings.current
     val sortedScores = finalScores.toList().sortedByDescending { it.second }
     val winningScore = finalScores[winner] ?: 0
-    val context = LocalContext.current
-
-    val vibrator = remember(context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
-            vibratorManager.defaultVibrator
-        } else {
-            @Suppress("DEPRECATION")
-            context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-        }
-    }
-
-    val triggerVibration = { duration: Long ->
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator.vibrate(VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE))
-            } else {
-                @Suppress("DEPRECATION")
-                vibrator.vibrate(duration)
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
+    val haptics = rememberAppHaptics()
 
     val trophyScale = remember { Animatable(0f) }
     var contentVisible by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        triggerVibration(60)
+        haptics.success()
         trophyScale.animateTo(
             targetValue = 1f,
             animationSpec = spring(
@@ -322,17 +294,14 @@ fun GameOverScreen(winner: String, finalScores: Map<String, Int>, onRestart: () 
         val restartButton: @Composable () -> Unit = {
             Button(
                 onClick = {
-                    triggerVibration(45)
+                    haptics.click()
                     onRestart()
                 },
                 modifier = Modifier
                     .widthIn(max = 420.dp)
                     .fillMaxWidth()
                     .height(54.dp)
-                    .bouncyClickable {
-                        triggerVibration(45)
-                        onRestart()
-                    },
+                    .bouncyClickable(),
                 shape = MaterialTheme.shapes.large,
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp)
             ) {

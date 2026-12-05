@@ -1,10 +1,5 @@
 package com.semyqofu.aliasyou.ui.screens
 
-import android.content.Context
-import android.os.Build
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -54,7 +49,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -66,6 +60,7 @@ import com.semyqofu.aliasyou.ui.components.Md3ExpressiveShape
 import com.semyqofu.aliasyou.ui.components.bouncyClickable
 import com.semyqofu.aliasyou.ui.components.computeExpressiveRadius
 import com.semyqofu.aliasyou.ui.components.isWideLandscape
+import com.semyqofu.aliasyou.ui.components.rememberAppHaptics
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -104,7 +99,6 @@ fun LanguageOnboardingScreen(
     onLanguageSelected: (String) -> Unit,
     onContinue: (language: String, geminiKey: String, gigachatKey: String) -> Unit
 ) {
-    val context = LocalContext.current
     var currentStep by rememberSaveable { mutableIntStateOf(0) } // 0: Language, 1: Gemini, 2: GigaChat
     var selectedLanguage by rememberSaveable { mutableStateOf(initialLanguage) }
     var geminiKey by rememberSaveable { mutableStateOf(initialGeminiKey) }
@@ -113,32 +107,10 @@ fun LanguageOnboardingScreen(
     var gigachatGuideExpanded by rememberSaveable { mutableStateOf(false) }
 
     val strings = remember(selectedLanguage) { AppStrings.forLanguage(selectedLanguage) }
+    val haptics = rememberAppHaptics()
 
     BackHandler(enabled = currentStep > 0) {
         currentStep = (currentStep - 1).coerceAtLeast(0)
-    }
-
-    val vibrator = remember(context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
-            vibratorManager.defaultVibrator
-        } else {
-            @Suppress("DEPRECATION")
-            context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-        }
-    }
-
-    val triggerVibration = { duration: Long ->
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator.vibrate(VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE))
-            } else {
-                @Suppress("DEPRECATION")
-                vibrator.vibrate(duration)
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
     }
 
     val infiniteTransition = rememberInfiniteTransition(label = "pixelOnboardingShapes")
@@ -233,7 +205,7 @@ fun LanguageOnboardingScreen(
                         AnimatedVisibility(visible = currentStep > 0) {
                             Surface(
                                 onClick = {
-                                    triggerVibration(15)
+                                    haptics.tick()
                                     currentStep = (currentStep - 1).coerceAtLeast(0)
                                 },
                                 shape = CircleShape,
@@ -342,18 +314,18 @@ fun LanguageOnboardingScreen(
                             selectedLanguage = selectedLanguage,
                             strings = strings,
                             onSelectLanguage = { lang ->
-                                triggerVibration(20)
+                                haptics.tick()
                                 selectedLanguage = lang
                                 onLanguageSelected(lang)
                             },
                             onToggleLanguage = {
-                                triggerVibration(15)
+                                haptics.tick()
                                 val next = if (selectedLanguage == "ru") "en" else "ru"
                                 selectedLanguage = next
                                 onLanguageSelected(next)
                             },
                             onContinue = {
-                                triggerVibration(45)
+                                haptics.click()
                                 currentStep = 1
                             }
                         )
@@ -370,17 +342,17 @@ fun LanguageOnboardingScreen(
                                 linkUrl = "https://aistudio.google.com/api-keys",
                                 expanded = geminiGuideExpanded,
                                 onToggleExpanded = {
-                                    triggerVibration(10)
+                                    haptics.tick()
                                     geminiGuideExpanded = !geminiGuideExpanded
                                 },
                                 confirmLabel = strings.onboardingContinue,
                                 onSkip = {
-                                    triggerVibration(25)
+                                    haptics.tick()
                                     geminiKey = ""
                                     currentStep = 2
                                 },
                                 onConfirm = {
-                                    triggerVibration(45)
+                                    haptics.click()
                                     currentStep = 2
                                 }
                             ),
@@ -399,16 +371,16 @@ fun LanguageOnboardingScreen(
                                 linkUrl = "https://developers.sber.ru/studio/login",
                                 expanded = gigachatGuideExpanded,
                                 onToggleExpanded = {
-                                    triggerVibration(10)
+                                    haptics.tick()
                                     gigachatGuideExpanded = !gigachatGuideExpanded
                                 },
                                 confirmLabel = strings.onboardingDone,
                                 onSkip = {
-                                    triggerVibration(25)
+                                    haptics.tick()
                                     onContinue(selectedLanguage, geminiKey.trim(), "")
                                 },
                                 onConfirm = {
-                                    triggerVibration(45)
+                                    haptics.click()
                                     onContinue(selectedLanguage, geminiKey.trim(), gigachatKey.trim())
                                 }
                             ),
@@ -797,7 +769,7 @@ private fun PrimaryPillButton(
             .height(58.dp)
             .then(
                 if (enabled) {
-                    Modifier.bouncyClickable(onClick = onClick)
+                    Modifier.bouncyClickable()
                 } else {
                     Modifier
                 }
