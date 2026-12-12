@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <!-- Decorative MD3 Expressive backdrop shapes -->
@@ -336,7 +336,7 @@
             Готовы начать раунд?
           </h2>
           <p class="download-banner__text" data-i18n="dl.text">
-            Скачайте актуальный установочный файл напрямую из последнего релиза на GitHub. Офлайн-режим работает сразу после установки, а API-ключ Gemini или GigaChat можно добавить позже в настройках.
+            Установите приложение из RuStore или скачайте APK напрямую из последнего релиза на GitHub. Офлайн-режим работает сразу после установки, а API-ключ Gemini или GigaChat можно добавить позже в настройках.
           </p>
 
           <div class="download-banner__meta">
@@ -355,6 +355,26 @@
               <span data-i18n="dl.cta">Скачать app-release.apk</span>
             </a>
 
+            <a class="md-btn md-btn--surface md-btn--xl" href="https://www.rustore.ru/catalog/app/com.semyqofu.aliasyou" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <defs>
+                  <mask id="rustore-cards-mask">
+                    <rect width="24" height="24" fill="#000"/>
+                    <g transform="translate(12 11.5) skewY(11) translate(-12 -12)">
+                      <rect x="13.4" y="4.2" width="6.2" height="10.2" rx="1.6" fill="#fff"/>
+                      <rect x="8.6" y="6.0" width="7.6" height="11.6" rx="2.1" fill="#000"/>
+                      <rect x="9.3" y="6.7" width="6.2" height="10.2" rx="1.6" fill="#fff"/>
+                      <rect x="4.5" y="8.5" width="7.6" height="11.6" rx="2.1" fill="#000"/>
+                      <rect x="5.2" y="9.2" width="6.2" height="10.2" rx="1.6" fill="#fff"/>
+                    </g>
+                  </mask>
+                </defs>
+                <rect x="1" y="1" width="22" height="22" rx="6.5" fill="#0177FF"/>
+                <rect width="24" height="24" fill="#FFFFFF" mask="url(#rustore-cards-mask)"/>
+              </svg>
+              <span data-i18n="dl.rustore">Скачать в RuStore</span>
+            </a>
+
             <a class="md-btn md-btn--outlined md-btn--xl" href="https://github.com/semyqofu/AliasYou/releases/latest" target="_blank" rel="noopener noreferrer">
               <span data-i18n="dl.releasePage">Страница релиза</span>
             </a>
@@ -365,8 +385,8 @@
           <li>
             <span class="step-num">1</span>
             <div>
-              <strong data-i18n="dl.step1Title">Скачайте APK</strong>
-              <p data-i18n="dl.step1Text">Файл загрузится из раздела GitHub Releases (releases/latest).</p>
+              <strong data-i18n="dl.step1Title">Скачайте из RuStore или APK</strong>
+              <p data-i18n="dl.step1Text">Установите через RuStore или загрузите файл из GitHub Releases (releases/latest).</p>
             </div>
           </li>
           <li>
@@ -433,6 +453,6 @@
     </div>
   </dialog>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

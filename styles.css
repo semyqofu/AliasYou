@@ -372,6 +372,16 @@ button {
   filter: brightness(0.97);
 }
 
+.md-btn--surface {
+  background-color: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+.md-btn--surface:hover {
+  background-color: var(--md-sys-color-surface-container-low);
+}
+
 .md-btn--outlined {
   background-color: transparent;
   border-color: var(--md-sys-color-outline);
