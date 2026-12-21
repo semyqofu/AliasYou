@@ -7,7 +7,7 @@
       'nav.screenshots': 'Скриншоты',
       'nav.download': 'Скачать',
       'nav.cta': 'APK',
-      'hero.eyebrow': 'Material 3 Expressive · Android 7.0+ · v2.1',
+      'hero.eyebrow': 'Material 3 Expressive · Android 7.0+ · v{version}',
       'hero.title': 'Умный Alias для яркой компании',
       'hero.subtitle':
         'Объясняйте слова команде на время без однокоренных слов. Генерируйте тематические колоды через <strong>Google Gemini</strong> и <strong>Сбер GigaChat</strong> или играйте полностью офлайн — в запасе более <strong>10 000 слов</strong> на русском и английском языках.',
@@ -61,7 +61,7 @@
       'dl.title': 'Готовы начать раунд?',
       'dl.text':
         'Установите приложение из RuStore или скачайте APK напрямую из последнего релиза на GitHub. Офлайн-режим работает сразу после установки, а API-ключ Gemini или GigaChat можно добавить позже в настройках.',
-      'dl.metaVer': 'Версия: 2.1',
+      'dl.metaVer': 'Версия: {version}',
       'dl.cta': 'Скачать app-release.apk',
       'dl.rustore': 'Скачать в RuStore',
       'dl.releasePage': 'Страница релиза',
@@ -82,7 +82,7 @@
       'nav.screenshots': 'Screenshots',
       'nav.download': 'Download',
       'nav.cta': 'APK',
-      'hero.eyebrow': 'Material 3 Expressive · Android 7.0+ · v2.1',
+      'hero.eyebrow': 'Material 3 Expressive · Android 7.0+ · v{version}',
       'hero.title': 'Smart Alias for lively game nights',
       'hero.subtitle':
         'Explain words to your team against the clock without root words. Generate themed decks with <strong>Google Gemini</strong> and <strong>Sber GigaChat</strong>, or play completely offline with <strong>10,000+ cards</strong> in English and Russian.',
@@ -136,7 +136,7 @@
       'dl.title': 'Ready to play a round?',
       'dl.text':
         'Install from RuStore or download the latest APK directly from GitHub Releases. Offline mode works out of the box, and you can add your Gemini or GigaChat key anytime in Settings.',
-      'dl.metaVer': 'Version: 2.1',
+      'dl.metaVer': 'Version: {version}',
       'dl.cta': 'Download app-release.apk',
       'dl.rustore': 'Get it on RuStore',
       'dl.releasePage': 'Release page',
@@ -165,9 +165,15 @@
     { key: 'gameover', titleKey: 'shots.s4Title', descKey: 'shots.s4Desc' },
   ];
 
+  const DEFAULT_VERSION = '2.2.2';
+  const VERSION_CACHE_KEY = 'aliasyou-latest-version';
+  const VERSION_CACHE_TTL_MS = 10 * 60 * 1000;
+  const LATEST_RELEASE_API = 'https://api.github.com/repos/semyqofu/AliasYou/releases/latest';
+
   const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
   let currentLang = 'ru';
+  let appVersion = DEFAULT_VERSION;
   let demoIndex = 0;
   let demoScore = 0;
   let activeShotIndex = 0;
@@ -190,6 +196,76 @@
   const lightboxPrev = document.getElementById('lightboxPrev');
   const lightboxNext = document.getElementById('lightboxNext');
 
+  function formatI18nText(text) {
+    return text.replace(/\{version\}/g, appVersion);
+  }
+
+  function updateVersionedTexts() {
+    const dict = I18N[currentLang];
+    ['hero.eyebrow', 'dl.metaVer'].forEach((key) => {
+      const el = document.querySelector(`[data-i18n="${key}"]`);
+      if (el && dict[key] !== undefined) {
+        el.textContent = formatI18nText(dict[key]);
+      }
+    });
+  }
+
+  function normalizeVersion(rawTag) {
+    if (!rawTag || typeof rawTag !== 'string') return null;
+    const cleaned = rawTag.trim().replace(/^v/i, '');
+    return cleaned || null;
+  }
+
+  function loadCachedVersion() {
+    try {
+      const raw = localStorage.getItem(VERSION_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.version === 'string' && parsed.version) {
+        return parsed;
+      }
+    } catch (_) {
+      // ignore storage/parse errors
+    }
+    return null;
+  }
+
+  async function syncLatestReleaseVersion() {
+    const cached = loadCachedVersion();
+    if (cached) {
+      appVersion = cached.version;
+      updateVersionedTexts();
+      if (Date.now() - cached.fetchedAt < VERSION_CACHE_TTL_MS) {
+        return;
+      }
+    }
+
+    try {
+      const response = await fetch(LATEST_RELEASE_API, {
+        headers: { Accept: 'application/vnd.github+json' },
+        cache: 'no-store',
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      const latestVersion = normalizeVersion(data.tag_name) || normalizeVersion(data.name);
+      if (!latestVersion) return;
+
+      appVersion = latestVersion;
+      updateVersionedTexts();
+
+      try {
+        localStorage.setItem(
+          VERSION_CACHE_KEY,
+          JSON.stringify({ version: latestVersion, fetchedAt: Date.now() })
+        );
+      } catch (_) {
+        // ignore storage errors
+      }
+    } catch (_) {
+      // keep cached or default fallback version when offline
+    }
+  }
+
   function applyLanguage(lang) {
     currentLang = lang;
     document.documentElement.lang = lang;
@@ -203,7 +279,7 @@
         if (key === 'hero.subtitle') {
           el.innerHTML = dict[key];
         } else {
-          el.textContent = dict[key];
+          el.textContent = formatI18nText(dict[key]);
         }
       }
     });
@@ -332,4 +408,6 @@
 
   renderDemoCard();
   updateScreenshots();
+  updateVersionedTexts();
+  syncLatestReleaseVersion();
 })();
