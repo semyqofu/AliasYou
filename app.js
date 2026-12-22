@@ -22,7 +22,7 @@
       'demo.scorePrefix': 'Очки:',
       'demo.guessed': 'ОТГАДАНО (+1)',
       'demo.skip': 'ПРОПУСК (-1)',
-      'demo.hint': 'Нажмите кнопку для свайпа карточки',
+      'demo.hint': 'Нажмите кнопку',
       'features.kicker': 'Возможности',
       'features.title': 'Создана для быстрых вечеринок и уютных семейных вечеров',
       'features.lead':
@@ -97,7 +97,7 @@
       'demo.scorePrefix': 'Score:',
       'demo.guessed': 'GUESSED (+1)',
       'demo.skip': 'SKIP (-1)',
-      'demo.hint': 'Tap either button to swipe the card',
+      'demo.hint': 'Tap a button',
       'features.kicker': 'Features',
       'features.title': 'Built for spontaneous parties and family nights',
       'features.lead':
