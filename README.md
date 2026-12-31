@@ -8,14 +8,14 @@
 
 ## ✨ Key Features
 
-- **Bilingual Experience (English & Russian)**
-  - First-launch Pixel-inspired onboarding screen with slowly rotating MD3 Expressive scalloped shapes to pick **English** or **Russian**.
+- **Bilingual Experience & Guided Onboarding (English & Russian)**
+  - First-launch Pixel-inspired 3-step onboarding with slowly rotating MD3 Expressive scalloped shapes to pick **English** or **Russian** and optionally add **Gemini** and **GigaChat** API keys with expandable guides.
   - Switching language adapts the entire interface, built-in offline word packs, AI prompts, generated words, and creative team names.
   - Switch languages anytime from the Settings dialog.
 
 - **Dual AI Word Generation**
   - **Google Gemini API**: supports `gemini-flash-latest`, `gemini-flash-lite-latest`, and `gemini-pro-latest`, using `systemInstruction`, `responseMimeType = "application/json"`, and `responseSchema` for strictly structured JSON output.
-  - **Sber GigaChat API**: supports `GigaChat`, `GigaChat-Plus`, `GigaChat-Pro`, and `GigaChat-Max` (both Personal and Corporate OAuth scopes).
+  - **Sber GigaChat API**: supports `GigaChat-2` (Lite), `GigaChat-2-Pro`, `GigaChat-2-Max`, and `GigaChat-3-Ultra` via `api.giga.chat` (both Personal and Corporate OAuth scopes).
   - **Strict Format & Word Enforcement**: automatic JSON cleanup/repair, strict single-word validation for standard difficulties, deduplication against played-word history, and automatic retry on malformed output.
 
 - **Rich Offline Mode (10,000+ Cards Total)**
